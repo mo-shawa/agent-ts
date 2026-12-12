@@ -1,15 +1,13 @@
-# agent-ts
+# Calculator agent
 
-To install dependencies:
+Run `bun install` and `bun test` to exercise the agent offline. The tests supply model replies and read real files.
 
-```bash
-bun install
+To ask Gemini a question, set `GEMINI_API_KEY` and run:
+
+```sh
+bun src/index.ts "Which operators does the calculator support?"
 ```
 
-To run:
+Add `--verbose` to see tool names and token counts. Set `GEMINI_MODEL` to override `gemini-flash-latest`.
 
-```bash
-bun run index.ts
-```
-
-This project was created using `bun init` in bun v1.1.36. [Bun](https://bun.sh) is a fast all-in-one JavaScript runtime.
+The agent can list and read files in `src/examples/calculator`. File contents can be sent to Gemini. The standalone write and execution exercises are unavailable to the model.

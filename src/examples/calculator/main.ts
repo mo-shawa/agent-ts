@@ -7,8 +7,8 @@ function main() {
 	const calculator = new Calculator()
 	if (process.argv.length <= 2) {
 		console.log('Calculator App')
-		console.log('Usage: python main.py "<expression>"')
-		console.log('Example: python main.py "3 + 5"')
+		console.log('Usage: bun main.ts "<expression>"')
+		console.log('Example: bun main.ts "3 + 5"')
 		return
 	}
 

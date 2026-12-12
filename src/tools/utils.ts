@@ -1,26 +1,26 @@
+import { lstatSync, realpathSync } from 'node:fs'
 import path from 'node:path'
 
 export function validatePathInWorkingDirectory(
 	workingDirectory: string,
 	childPath: string
 ) {
-	const absoluteWorkingDirectoryPath = path.resolve(workingDirectory)
-	const relativeFullPath = path.join(absoluteWorkingDirectoryPath, childPath)
+	const outside = new Error(
+		`Cannot access "${childPath}" outside the permitted working directory`
+	)
+	if (path.isAbsolute(childPath)) throw outside
 
-	const absoluteFullPath = path.resolve(relativeFullPath)
-
-	if (!absoluteFullPath.startsWith(absoluteWorkingDirectoryPath)) {
-		throw Error(
-			`Cannot access "${absoluteFullPath}" as it is outside the permitted working directory`
-		)
+	// Check every component, including an existing link at a proposed write destination.
+	let current = realpathSync(workingDirectory)
+	for (const part of path.normalize(childPath).split(path.sep)) {
+		if (part === '..') throw outside
+		current = path.join(current, part)
+		if (lstatSync(current, { throwIfNoEntry: false })?.isSymbolicLink())
+			throw outside
 	}
-
-	return absoluteFullPath
+	return current
 }
 
 export function handleError(error: unknown) {
-	if (error instanceof Error) {
-		return `Error: ${error.message}`
-	}
-	return `An unknown error occurred: ${typeof error} | ${String(error)}`
+	return error instanceof Error ? `Error: ${error.message}` : String(error)
 }
